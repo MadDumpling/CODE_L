@@ -94,6 +94,21 @@ Defines the optical system data model.
 ## Owns
 
 - OpticalSystem
+- Optical Model
+|
++-- OpticalSystem
+|
++-- OpticalNode
+|     +-- AssemblyNode
+|     +-- SurfaceNode
+|     +-- DetectorNode
+|     +-- SourceNode
+|
++-- CoordinateSystem
+|
++-- SurfaceDefinition
+|
++-- OpticalPath
 - Surface
 - LensElement
 - StopSurface

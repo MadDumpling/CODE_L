@@ -1,3 +1,85 @@
+# CODE_L Architecture
+
+## Architectural Principles
+
+### Domain-Driven Structure
+
+The system shall be organized around domain boundaries rather than user interface screens.
+
+### Technology Independence
+
+The optical domain shall remain independent of:
+
+```text
+Qt
+OpenGL
+Persistence
+Rendering
+User Interface
+The universe
+```
+
+### Reusable Core Engine
+
+The optical engine shall be usable from:
+
+```text
+GUI Applications
+Command-Line Tools
+Automated Tests
+Scripts and Macros
+Future Python Interfaces
+Future Remote APIs
+```
+
+### Command-Centric Architecture
+
+Commands are the primary communication mechanism between user-facing systems and domain systems.
+
+All state-changing behavior shall be represented by commands.
+
+Examples:
+
+```text
+SET_RADIUS
+SET_THICKNESS
+INSERT_SURFACE
+DELETE_SURFACE
+SET_WAVELENGTH
+TRACE_RAYS
+COMPUTE_MTF
+RUN_OPTIMIZATION
+SAVE_PROJECT
+```
+
+Commands may originate from:
+
+```text
+User Interface
+Command Console
+Scripts
+Macros
+Automated Tests
+CLI Applications
+Future APIs
+```
+
+All execution shall flow through a common command pipeline.
+
+This enables:
+
+```text
+Undo / Redo
+Macro Recording
+Automation
+Testing
+Command History
+Script Execution
+AI-Driven Workflows
+```
+
+---
+
 # SUBSYSTEM 001
 # Geometry Foundation
 
@@ -110,8 +192,8 @@ IDispersionModel
 ```text
 Sellmeier
 Schott
-Private catalogs
-Coating models
+Private Catalogs
+Coating Models
 ```
 
 ---
@@ -161,11 +243,12 @@ IValidationService
 
 ## Notes
 
-No ray tracing allowed.
-
-No optimization allowed.
-
-Pure model only.
+```text
+No Ray Tracing
+No Optimization
+No Rendering
+Pure Model Only
+```
 
 ---
 
@@ -181,9 +264,9 @@ code_l_raytrace
 ## Dependencies
 
 ```text
-geometry
-materials
-optics
+code_l_geometry
+code_l_materials
+code_l_optics
 ```
 
 ## Responsibilities
@@ -218,9 +301,10 @@ IPupilTracer
 
 ## Notes
 
-This is the computational heart of the product.
-
-No Qt permitted.
+```text
+Computational Heart of the Product
+No Qt Permitted
+```
 
 ---
 
@@ -231,6 +315,12 @@ No Qt permitted.
 
 ```text
 code_l_aberration
+```
+
+## Dependencies
+
+```text
+code_l_raytrace
 ```
 
 ## Responsibilities
@@ -254,12 +344,9 @@ IOpdAnalysis
 ## Outputs
 
 ```text
-RayFans
-
+Ray Fans
 OPD Curves
-
 Seidel Terms
-
 Zernike Coefficients
 ```
 
@@ -272,6 +359,12 @@ Zernike Coefficients
 
 ```text
 code_l_diffraction
+```
+
+## Dependencies
+
+```text
+code_l_raytrace
 ```
 
 ## Responsibilities
@@ -294,11 +387,8 @@ IStrehlAnalysis
 
 ```text
 MTF
-
 PSF
-
 Wavefront
-
 Encircled Energy
 ```
 
@@ -317,6 +407,9 @@ code_l_optimization
 
 ```text
 Eigen
+code_l_raytrace
+code_l_aberration
+code_l_diffraction
 ```
 
 ## Responsibilities
@@ -339,10 +432,9 @@ IMeritFunction
 
 ```text
 Damped Least Squares
-
 Global Search
-
 Glass Substitution
+Multi-Configuration Optimization
 ```
 
 ---
@@ -360,6 +452,7 @@ code_l_persistence
 
 ```text
 nlohmann-json
+code_l_optics
 ```
 
 ## Responsibilities
@@ -387,6 +480,90 @@ IProjectSerializer
 ---
 
 # SUBSYSTEM 009
+# Command System
+
+## Library
+
+```text
+code_l_command
+```
+
+## Responsibilities
+
+Defines the command architecture used throughout the system.
+
+Provides a unified execution mechanism for:
+
+```text
+User Actions
+Scripts
+Macros
+CLI Commands
+Automated Tests
+Future APIs
+```
+
+## Public Domain Objects
+
+```text
+Command
+
+CommandResult
+
+CommandContext
+
+CommandHistory
+```
+
+## Public Interfaces
+
+```text
+ICommand
+
+ICommandDispatcher
+
+ICommandFactory
+
+ICommandValidator
+
+ICommandHistory
+
+IUndoRedoService
+
+IMacroRecorder
+```
+
+## Example Commands
+
+```text
+SetRadiusCommand
+
+SetThicknessCommand
+
+InsertSurfaceCommand
+
+DeleteSurfaceCommand
+
+SetWavelengthCommand
+
+RunRayTraceCommand
+
+RunOptimizationCommand
+
+SaveProjectCommand
+```
+
+## Notes
+
+```text
+Independent of Qt
+Independent of OpenGL
+Primary Execution Mechanism of the System
+```
+
+---
+
+# SUBSYSTEM 010
 # Scripting
 
 ## Library
@@ -395,21 +572,31 @@ IProjectSerializer
 code_l_scripting
 ```
 
+## Dependencies
+
+```text
+code_l_command
+```
+
 ## Responsibilities
 
 CODE_L command language.
+
+Translation of text into executable commands.
 
 ## Public Interfaces
 
 ```text
 ICommandParser
 
-ICommandExecutor
+IScriptEngine
 
 IMacroExecutor
 ```
 
 ## Example
+
+Input:
 
 ```text
 WL 656 587 486
@@ -417,9 +604,17 @@ EPD 20
 YAN 0 5
 ```
 
+Output:
+
+```text
+SetWavelengthCommand
+SetEntrancePupilDiameterCommand
+SetFieldAngleCommand
+```
+
 ---
 
-# SUBSYSTEM 010
+# SUBSYSTEM 011
 # Visualization
 
 ## Library
@@ -446,21 +641,21 @@ IPlotBuilder
 
 ```text
 Polyline Sets
-
 Meshes
-
 Plot Primitives
-
 Annotations
 ```
 
 ## Notes
 
-No OpenGL permitted.
+```text
+No OpenGL Permitted
+Produces Render Data Only
+```
 
 ---
 
-# SUBSYSTEM 011
+# SUBSYSTEM 012
 # Rendering
 
 ## Library
@@ -474,6 +669,7 @@ code_l_render
 ```text
 Qt
 OpenGL
+code_l_visualization
 ```
 
 ## Responsibilities
@@ -492,11 +688,13 @@ IViewport
 
 ## Notes
 
-Only subsystem permitted to issue OpenGL commands.
+```text
+Only Subsystem Permitted to Issue OpenGL Commands
+```
 
 ---
 
-# SUBSYSTEM 012
+# SUBSYSTEM 013
 # Application Layer
 
 ## Library
@@ -505,9 +703,19 @@ Only subsystem permitted to issue OpenGL commands.
 code_l_application
 ```
 
+## Dependencies
+
+```text
+code_l_command
+```
+
 ## Responsibilities
 
-Use case orchestration.
+Use-case orchestration.
+
+Workflow coordination.
+
+Command execution routing.
 
 ## Public Interfaces
 
@@ -519,11 +727,17 @@ IAnalysisService
 IOptimizationService
 
 IDocumentService
+
+ICommandService
 ```
+
+## Notes
+
+Application services coordinate work but do not perform optical calculations.
 
 ---
 
-# SUBSYSTEM 013
+# SUBSYSTEM 014
 # User Interface
 
 ## Library
@@ -536,13 +750,17 @@ code_l_ui
 
 ```text
 Qt
-application
-render
+code_l_application
+code_l_render
 ```
 
 ## Responsibilities
 
 Presentation layer.
+
+Generation of user commands.
+
+Visualization of results.
 
 ## Components
 
@@ -553,6 +771,8 @@ LensDataEditor
 
 CommandConsole
 
+PropertiesPanel
+
 AnalysisPanels
 
 ViewportWidget
@@ -560,6 +780,11 @@ ViewportWidget
 
 ## Notes
 
-No optical calculations allowed.
-No optimization code allowed.
-No ray tracing code allowed.
+```text
+No Optical Calculations
+No Optimization Algorithms
+No Ray Tracing Logic
+No Direct Mutation of Domain Objects
+```
+
+All user interactions shall generate commands and submit them through the command system.

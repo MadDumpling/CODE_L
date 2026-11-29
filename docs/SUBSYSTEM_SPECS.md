@@ -89,51 +89,193 @@ IMaterialRepository
 
 ## Responsibility
 
-Defines the optical system data model.
+Defines the optical system data model and hierarchical optical scene graph.
+
+This subsystem describes:
+
+- Optical geometry
+- Mechanical hierarchy
+- Coordinate systems
+- Surface definitions
+- Optical paths
+
+This subsystem contains no ray tracing algorithms.
+
+---
 
 ## Owns
 
+### Root Objects
+
 - OpticalSystem
-- Optical Model
-|
-+-- OpticalSystem
-|
-+-- OpticalNode
-|     +-- AssemblyNode
-|     +-- SurfaceNode
-|     +-- DetectorNode
-|     +-- SourceNode
-|
-+-- CoordinateSystem
-|
-+-- SurfaceDefinition
-|
-+-- OpticalPath
-- Surface
+- OpticalPath
+
+### Scene Graph
+
+- OpticalNode
+  - AssemblyNode
+  - LensNode
+  - SurfaceNode
+  - SourceNode
+  - DetectorNode
+  - StopNode
+
+### Coordinate Systems
+
+- CoordinateSystem
+- TransformReference
+
+### Surface Definition
+
+- SurfaceDefinition
+- BaseSurface
+- ApertureDefinition
+- SurfaceProperty
+- CoatingDefinition
+- PhaseFunction
+
+### Optical Components
+
 - LensElement
-- StopSurface
+- MaterialAssignment
+
+### System Definition
+
 - Wavelength
 - FieldDefinition
-- Aperture
-- OpticalPath
+
+---
+
+## Scene Graph Structure
+
+```text
+OpticalSystem
+|
++-- AssemblyNode
+|    |
+|    +-- LensNode
+|    |     |
+|    |     +-- SurfaceNode
+|    |     +-- SurfaceNode
+|    |
+|    +-- DetectorNode
+|
++-- SourceNode
+```
+
+Each node defines a local coordinate system.
+
+Child nodes inherit transforms from their parent.
+
+---
+
+## Surface Composition Model
+
+A surface is defined through composition rather than inheritance.
+
+```text
+SurfaceDefinition
+|
++-- BaseSurface
+|
++-- Apertures[]
+|
++-- FormErrors[]
+|
++-- PhaseFunctions[]
+|
++-- Coatings[]
+|
++-- PolarizationProperties[]
+```
+
+Examples:
+
+```text
+Sphere
++ AsphereTerms
++ ZernikeTerms
++ MeasuredGrid
++ MidSpatialFrequencyError
+```
+
+```text
+Plane
++ DiffractivePhaseFunction
++ Coating
+```
+
+---
+
+## Optical Path Model
+
+Optical paths are independent from geometry.
+
+```text
+OpticalPath
+|
++-- PathStep
+      |
+      +-- SurfaceReference
+      +-- InteractionType
+```
+
+Supported interactions may include:
+
+- Transmission
+- Reflection
+- Diffraction
+- Scattering
+
+This allows:
+
+- Sequential tracing
+- Multi-pass systems
+- Multi-sequential systems
+- Ghost analysis
+- Interferometer modeling
+
+without duplicating optical geometry.
+
+---
 
 ## Public Services
 
 ```text
 IOpticalSystemBuilder
 IOpticalSystemValidator
+IOpticalPathBuilder
 ```
+
+---
 
 ## Dependencies
 
 - Geometry
 - Materials
 
+---
+
 ## Notes
 
-This subsystem contains no ray tracing.
+This subsystem is purely descriptive.
 
-It is pure system description.
+It contains:
+
+- surfaces
+- materials
+- coordinates
+- assemblies
+- optical path definitions
+
+It must not contain:
+
+- ray tracing
+- optimization
+- diffraction calculations
+- aberration calculations
+
+These responsibilities belong to other subsystems.
 
 ---
 

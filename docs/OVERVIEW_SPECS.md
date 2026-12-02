@@ -211,6 +211,19 @@ code_l_optics
 
 Authoritative representation of an optical system.
 
+The optical model separates:
+
+1. Optical Geometry
+2. Optical Paths
+
+Geometry defines physical objects and coordinate systems.
+
+Optical paths define sequential ray traversal through
+those objects.
+
+Geometry and paths are independent.
+A single geometry may contain multiple optical paths.
+
 ## Public Domain Objects
 
 ```text

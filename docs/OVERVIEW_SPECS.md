@@ -216,19 +216,24 @@ Authoritative representation of an optical system.
 ```text
 OpticalSystem
 
-Surface
+OpticalPath
 
-Aperture
+OpticalNode
 
-Stop
+AssemblyNode
+LensNode
+SurfaceNode
+SourceNode
+DetectorNode
+StopNode
 
-Field
+CoordinateSystem
 
+SurfaceDefinition
+
+FieldDefinition
 Spectrum
-
 Configuration
-
-LensAssembly
 ```
 
 ## Public Interfaces
